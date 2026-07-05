@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CogMind Dashboard</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=cabinet-grotesk@500,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#f3f0ec; --color-border:#d4d1ca; --color-text:#28251d; --color-text-muted:#7a7974; --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-success:#437a22; --color-warning:#964219; --color-error:#a12c7b;
+      --shadow-sm:0 1px 2px oklch(0.2 0.01 80 / 0.06); --shadow-md:0 4px 12px oklch(0.2 0.01 80 / 0.08);
+      --radius-md:0.5rem; --radius-lg:0.75rem; --radius-xl:1rem;
+      --font-body:'Satoshi', system-ui, sans-serif; --font-display:'Cabinet Grotesk', system-ui, sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#1d1c1a; --color-border:#393836; --color-text:#cdccca; --color-text-muted:#797876; --color-primary:#4f98a3; --color-primary-hover:#227f8b; --color-success:#6daa45; --color-warning:#bb653b; --color-error:#d163a7; --shadow-sm:0 1px 2px oklch(0 0 0 / 0.2); --shadow-md:0 4px 12px oklch(0 0 0 / 0.3);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);min-height:100vh;line-height:1.5}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .sidebar{background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-6);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:var(--space-6)}
+    .logo{display:flex;align-items:center;gap:var(--space-3);font-family:var(--font-display);font-size:var(--text-lg);font-weight:700}
+    .logo svg{width:32px;height:32px;color:var(--color-primary)}
+    .nav a{display:block;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);color:var(--color-text-muted);text-decoration:none;font-size:var(--text-sm);margin-bottom:var(--space-2)}
+    .nav a:hover,.nav a.active{background:color-mix(in oklab,var(--color-primary) 12%,var(--color-surface));color:var(--color-text)}
+    .main{display:flex;flex-direction:column;min-width:0}
+    .topbar{position:sticky;top:0;z-index:10;background:color-mix(in oklab,var(--color-bg) 88%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-6)}
+    .title{font-family:var(--font-display);font-size:var(--text-xl);font-weight:700}
+    .top-actions{display:flex;gap:var(--space-3);align-items:center}
+    button{cursor:pointer;border:none;border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm);background:var(--color-surface-2);color:var(--color-text);transition:.18s}
+    button:hover{background:var(--color-surface-offset)}
+    .primary{background:var(--color-primary);color:white}.primary:hover{background:var(--color-primary-hover)}
+    .content{padding:var(--space-6);display:grid;gap:var(--space-6)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4)}
+    .card{background:var(--color-surface);border:1px solid color-mix(in oklab,var(--color-text) 12%, transparent);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+    .stat{padding:var(--space-4)}
+    .stat-label{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin-bottom:var(--space-2)}
+    .stat-value{font-size:var(--text-xl);font-family:var(--font-display)}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--space-6)}
+    .panel{padding:var(--space-4)}
+    .panel h2{font-size:var(--text-lg);margin-bottom:var(--space-4)}
+    .timeline,.log,.why-panel,.graph-list{display:flex;flex-direction:column;gap:var(--space-3);max-height:420px;overflow:auto}
+    .item{padding:var(--space-3);background:var(--color-surface-2);border-radius:var(--radius-md);border:1px solid color-mix(in oklab,var(--color-text) 8%, transparent)}
+    .item small{display:block;color:var(--color-text-muted);margin-top:var(--space-2);font-size:var(--text-xs)}
+    .graph-edge{display:flex;justify-content:space-between;gap:var(--space-2);font-size:var(--text-sm)}
+    .badge{display:inline-flex;align-items:center;padding:.25rem .5rem;border-radius:999px;font-size:var(--text-xs);background:color-mix(in oklab,var(--color-primary) 18%, var(--color-surface));color:var(--color-primary)}
+    .chat-demo{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
+    textarea{width:100%;min-height:120px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3);color:var(--color-text)}
+    pre{white-space:pre-wrap;word-break:break-word;background:var(--color-surface-2);padding:var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);border:1px solid color-mix(in oklab,var(--color-text) 8%, transparent)}
+    .footer-note{font-size:var(--text-sm);color:var(--color-text-muted)}
+    @media (max-width: 980px){.app{grid-template-columns:1fr}.sidebar{display:none}.stats,.grid,.chat-demo{grid-template-columns:1fr}.topbar{padding:var(--space-4)}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-label="CogMind logo"><circle cx="32" cy="32" r="24"></circle><path d="M20 32c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12"></path><path d="M32 20v24"></path></svg>
+        <span>CogMind</span>
+      </div>
+      <nav class="nav">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#emotion">Emotion timeline</a>
+        <a href="#graph">Memory graph</a>
+        <a href="#reflection">Reflection log</a>
+        <a href="#why">Why recalled</a>
+        <a href="#demo">Playground</a>
+      </nav>
+      <div class="footer-note">The LLM is interchangeable. The memory is the product.</div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="title">Persistent mind dashboard</div>
+          <div class="footer-note">Single-user local demo surface for CogMind</div>
+        </div>
+        <div class="top-actions">
+          <button id="themeBtn" aria-label="Switch theme">Toggle theme</button>
+          <button class="primary" id="loadSampleBtn">Load sample data</button>
+        </div>
+      </div>
+      <section class="content">
+        <div class="stats" id="overview">
+          <div class="card stat"><div class="stat-label">Stored memories</div><div class="stat-value" id="memCount">0</div></div>
+          <div class="card stat"><div class="stat-label">Reflections</div><div class="stat-value" id="reflectionCount">0</div></div>
+          <div class="card stat"><div class="stat-label">Avg confidence</div><div class="stat-value" id="avgConfidence">0.00</div></div>
+          <div class="card stat"><div class="stat-label">Tokens saved</div><div class="stat-value" id="tokenSavings">0</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="card panel" id="emotion">
+            <h2>Emotion timeline</h2>
+            <canvas id="emotionChart" height="140"></canvas>
+          </div>
+          <div class="card panel" id="reflection">
+            <h2>Reflection log</h2>
+            <div class="log" id="reflectionLog"></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card panel" id="graph">
+            <h2>Recent entities & relationships</h2>
+            <div class="graph-list" id="graphList"></div>
+          </div>
+          <div class="card panel" id="why">
+            <h2>Why was this recalled?</h2>
+            <div class="why-panel" id="whyPanel"></div>
+          </div>
+        </div>
+
+        <div class="card panel" id="demo">
+          <h2>Playground</h2>
+          <div class="chat-demo">
+            <div>
+              <div class="badge">Simulated message</div>
+              <textarea id="userMessage">I'm exhausted and stressed about my deadline for the fintech security prototype. My name is Souvik and I'm building CogMind.</textarea>
+              <div style="margin-top:1rem;display:flex;gap:.75rem;">
+                <button class="primary" id="simulateBtn">Simulate turn</button>
+                <button id="forgetBtn">Simulate forget</button>
+              </div>
+            </div>
+            <div>
+              <div class="badge">Visible reasoning surface</div>
+              <pre id="turnOutput">No turn simulated yet.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      memories: [],
+      reflections: [],
+      confidence: [],
+      tokenSavings: 0,
+      emotionTimeline: [],
+      graph: [],
+      whyRecalled: []
+    };
+
+    const sampleData = {
+      memories: [
+        {text:'User name is Souvik.', category:'identity'},
+        {text:'User is building CogMind, a persistent memory layer for LLMs.', category:'project'},
+        {text:'User is stressed about a deadline for a fintech security prototype.', category:'deadline'}
+      ],
+      reflections: [
+        '[REFLECTION] 2026-07-05T09:15:00Z\nThemes: memory systems, fintech, security\nEmotional pattern: Stress rises near deadlines\nKey insight: User combines AI memory with applied security work\nAction: Strengthened links between CogMind, fintech, and deadlines\nimprove(): SUCCESS'
+      ],
+      confidence: [0.86,0.22,0.71],
+      tokenSavings: 184,
+      emotionTimeline: [
+        {t:'09:00',stress:0.2,energy:0.8,focus:0.7,motivation:0.8,confidence:0.7},
+        {t:'11:00',stress:0.5,energy:0.5,focus:0.8,motivation:0.7,confidence:0.6},
+        {t:'14:00',stress:0.9,energy:0.2,focus:0.6,motivation:0.5,confidence:0.4}
+      ],
+      graph: [
+        ['Souvik','builds','CogMind'],
+        ['CogMind','uses','Cognee'],
+        ['CogMind','orchestrated by','eve'],
+        ['Souvik','has deadline for','fintech security prototype']
+      ],
+      whyRecalled: [
+        {q:'What am I building?', why:'Matched project node: "User is building CogMind"', score:0.91},
+        {q:'How should you respond right now?', why:'Matched latest emotion node with high stress / low energy', score:0.88},
+        {q:'What was my old startup?', why:'No matching memory after forget action', score:0.08}
+      ]
+    };
+
+    let chart;
+    function render(){
+      document.getElementById('memCount').textContent = state.memories.length;
+      document.getElementById('reflectionCount').textContent = state.reflections.length;
+      const avg = state.confidence.length ? (state.confidence.reduce((a,b)=>a+b,0)/state.confidence.length).toFixed(2) : '0.00';
+      document.getElementById('avgConfidence').textContent = avg;
+      document.getElementById('tokenSavings').textContent = state.tokenSavings;
+
+      document.getElementById('reflectionLog').innerHTML = state.reflections.map(r=>`<div class="item">${r.replace(/\n/g,'<br>')}</div>`).join('') || '<div class="item">No reflection yet.</div>';
+      document.getElementById('graphList').innerHTML = state.graph.map(([a,b,c])=>`<div class="item graph-edge"><span><strong>${a}</strong></span><span>${b}</span><span><strong>${c}</strong></span></div>`).join('') || '<div class="item">No graph edges yet.</div>';
+      document.getElementById('whyPanel').innerHTML = state.whyRecalled.map(w=>`<div class="item"><div>${w.q}</div><small>${w.why} · confidence ${w.score}</small></div>`).join('') || '<div class="item">No recalls yet.</div>';
+
+      const labels = state.emotionTimeline.map(p=>p.t);
+      const datasets = [
+        {label:'Stress', data:state.emotionTimeline.map(p=>p.stress), borderColor:'#d163a7', backgroundColor:'rgba(209,99,167,.15)', tension:.35},
+        {label:'Energy', data:state.emotionTimeline.map(p=>p.energy), borderColor:'#6daa45', backgroundColor:'rgba(109,170,69,.15)', tension:.35},
+        {label:'Focus', data:state.emotionTimeline.map(p=>p.focus), borderColor:'#4f98a3', backgroundColor:'rgba(79,152,163,.15)', tension:.35},
+        {label:'Motivation', data:state.emotionTimeline.map(p=>p.motivation), borderColor:'#e8af34', backgroundColor:'rgba(232,175,52,.15)', tension:.35},
+        {label:'Confidence', data:state.emotionTimeline.map(p=>p.confidence), borderColor:'#5591c7', backgroundColor:'rgba(85,145,199,.15)', tension:.35},
+      ];
+      if(chart) chart.destroy();
+      chart = new Chart(document.getElementById('emotionChart'), {
+        type:'line',
+        data:{labels,datasets},
+        options:{responsive:true,plugins:{legend:{labels:{color:getComputedStyle(document.documentElement).getPropertyValue('--color-text')}}},scales:{y:{min:0,max:1,ticks:{color:getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted')}},x:{ticks:{color:getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted')}}}}
+      });
+    }
+
+    function loadSample(){
+      Object.assign(state, JSON.parse(JSON.stringify(sampleData)));
+      render();
+    }
+
+    function simulateTurn(){
+      const msg = document.getElementById('userMessage').value;
+      const lower = msg.toLowerCase();
+      const stress = /stressed|deadline|overwhelmed|exhausted|tired/.test(lower) ? 0.9 : 0.3;
+      const energy = /exhausted|tired|drained/.test(lower) ? 0.2 : 0.7;
+      const focus = /focus|deadline|building/.test(lower) ? 0.7 : 0.5;
+      const motivation = /help|stuck/.test(lower) ? 0.4 : 0.7;
+      const conf = /not sure|unsure|maybe/.test(lower) ? 0.3 : 0.7;
+      const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      state.emotionTimeline.push({t, stress, energy, focus, motivation, confidence: conf});
+      state.confidence.push(conf);
+
+      const important = /my name is|i'm building|deadline|project|startup|prefer/.test(lower);
+      if(important){
+        state.memories.push({text: msg, category: 'important'});
+        state.graph.push(['User','mentioned', msg.slice(0,40) + (msg.length>40?'…':'' )]);
+      }
+      state.tokenSavings += 24;
+      state.whyRecalled.unshift({q:'Latest turn', why: important ? 'Stored because it contained identity/project/deadline information' : 'Skipped because it looked ephemeral', score: important ? 0.83 : 0.18});
+
+      const adapted = stress > 0.7 ? 'You seem stressed, so I would keep this short and give one small next step.' : 'Normal response style.';
+      document.getElementById('turnOutput').textContent = JSON.stringify({emotion:{stress,energy,focus,motivation,confidence:conf}, importanceStored:important, adaptedTone:adapted, visibleRecall: state.memories.slice(-3)}, null, 2);
+      render();
+    }
+
+    function simulateForget(){
+      state.memories = state.memories.filter(m => !/codeflow/i.test(m.text));
+      state.graph = state.graph.filter(edge => !edge.join(' ').match(/codeflow/i));
+      state.whyRecalled.unshift({q:'forget everything about CodeFlow', why:'Forget intent detected before recall pipeline; matching memories removed', score:0.97});
+      document.getElementById('turnOutput').textContent = '✓ Done. Forgot everything about CodeFlow. Asking again should return no knowledge.';
+      render();
+    }
+
+    document.getElementById('themeBtn').addEventListener('click', ()=>{
+      const root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      render();
+    });
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+    document.getElementById('simulateBtn').addEventListener('click', simulateTurn);
+    document.getElementById('forgetBtn').addEventListener('click', simulateForget);
+    loadSample();
+  </script>
+</body>
+</html>

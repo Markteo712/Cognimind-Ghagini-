@@ -1,0 +1,20 @@
+{
+  "name": "cogmind",
+  "version": "1.0.0",
+  "description": "CogMind — Persistent cognitive memory layer for LLMs, built on Cognee and eve",
+  "private": true,
+  "scripts": {
+    "dev": "eve dev",
+    "start": "eve start",
+    "build": "eve build"
+  },
+  "dependencies": {
+    "eve": "latest",
+    "@cognee/cognee-ts": "latest",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^20.0.0"
+  }
+}
